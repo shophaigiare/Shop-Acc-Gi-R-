@@ -2042,7 +2042,7 @@
         box.innerHTML = `
           <div class="space-y-5">
             <h2 class="text-lg font-black text-white">📦 Quản Lý Sản Phẩm (Thêm, Sửa, Xóa)</h2>
-            <form onsubmit="adminAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 bg-slate-950/80 p-4 rounded-2xl border border-slate-800">
+            <form onsubmit="adminAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-slate-950/80 p-4 rounded-2xl border border-slate-800">
               <input id="apTitle" type="text" required placeholder="Tên acc Blox Fruits..." class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
               <input id="apPrice" type="number" required min="1000" placeholder="Giá (VNĐ)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
               <select id="apCat" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
@@ -2050,19 +2050,35 @@
               </select>
               <input id="apFruit" type="text" placeholder="Trái ác quỷ (VD: Kitsune)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
               <input id="apLevel" type="text" placeholder="Cấp độ (VD: Max 2600)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
-              <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">+ Thêm sản phẩm mới</button>
+              <input id="apImageUrl" type="url" oninput="adminPreviewProdUrl(this.value)" placeholder="Dán link ảnh sản phẩm (https://...)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+
+              <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-3 pt-1">
+                <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-xs font-bold flex items-center gap-1.5">
+                  <i data-lucide="image-plus" class="w-4 h-4"></i> Tải ảnh từ thiết bị
+                  <input id="apImageFile" type="file" accept="image/*" class="hidden" onchange="adminHandleProdImageFile(event)" />
+                </label>
+                <div id="apImagePreviewWrap" class="hidden items-center gap-2">
+                  <img id="apImagePreview" src="" alt="Xem trước ảnh" class="w-20 h-12 rounded-lg object-cover border border-sky-400/50 bg-slate-900" />
+                  <button type="button" onclick="adminClearProdImage()" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[10px] font-bold">Xóa ảnh</button>
+                </div>
+                <span class="text-[10px] text-slate-400">Ảnh tải lên tự nén gọn (600×360) để đồng bộ nhanh lên Firebase cho mọi thiết bị.</span>
+                <button type="submit" class="ml-auto px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">+ Thêm sản phẩm mới</button>
+              </div>
             </form>
+            <input id="adminRowImgInput" type="file" accept="image/*" class="hidden" onchange="adminHandleRowImageReplace(event)" />
             <div class="overflow-x-auto">
               <table class="w-full text-xs text-left">
-                <thead class="bg-slate-900 text-slate-400"><tr><th class="p-2.5">Mã</th><th class="p-2.5">Tên sản phẩm</th><th class="p-2.5">Giá</th><th class="p-2.5">Trạng thái</th><th class="p-2.5 text-right">Thao tác</th></tr></thead>
+                <thead class="bg-slate-900 text-slate-400"><tr><th class="p-2.5">Ảnh</th><th class="p-2.5">Mã</th><th class="p-2.5">Tên sản phẩm</th><th class="p-2.5">Giá</th><th class="p-2.5">Trạng thái</th><th class="p-2.5 text-right">Thao tác</th></tr></thead>
                 <tbody class="divide-y divide-slate-800">
                   ${productsDB.map(p => `
                     <tr>
+                      <td class="p-2"><img src="${escapeHtml(p.image || '')}" alt="${escapeHtml(p.id)}" class="w-14 h-9 rounded-lg object-cover border border-slate-700 bg-slate-900" /></td>
                       <td class="p-2.5 font-bold text-sky-400">${escapeHtml(p.id)}</td>
                       <td class="p-2.5 text-white font-semibold">${escapeHtml(p.title)}</td>
                       <td class="p-2.5 text-amber-300 font-bold">${formatVND(p.price)}</td>
                       <td class="p-2.5">${p.sold?'<span class="text-rose-400 font-bold">Đã bán</span>':'<span class="text-emerald-400 font-bold">Còn hàng</span>'}</td>
                       <td class="p-2.5 text-right whitespace-nowrap space-x-1">
+                        <button onclick="adminTriggerRowImage('${p.id}')" class="px-2 py-1 rounded bg-indigo-500/20 text-indigo-300 font-bold">Đổi ảnh</button>
                         <button onclick="adminToggleProdSold('${p.id}')" class="px-2 py-1 rounded bg-sky-500/20 text-sky-300 font-bold">Đổi TT</button>
                         <button onclick="adminEditProdPrice('${p.id}')" class="px-2 py-1 rounded bg-amber-500/20 text-amber-300 font-bold">Sửa giá</button>
                         <button onclick="adminDeleteProd('${p.id}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 font-bold">Xóa</button>
@@ -2188,19 +2204,99 @@
     }
 
     // Admin actions
+    let _adminPendingProdImg = '';
+    let _adminRowImgTargetId = '';
+
+    function compressProductImage(file, cb) {
+      const r = new FileReader();
+      r.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const cv = document.createElement('canvas');
+          const W = 600, H = 360;
+          cv.width = W; cv.height = H;
+          const ctx = cv.getContext('2d');
+          const scale = Math.max(W / img.width, H / img.height);
+          const sw = W / scale, sh = H / scale;
+          ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, W, H);
+          cb(cv.toDataURL('image/jpeg', 0.72));
+        };
+        img.onerror = () => showToast('Không đọc được file ảnh này!', 'error');
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(file);
+    }
+
+    function adminHandleProdImageFile(e) {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      compressProductImage(f, (dataUrl) => {
+        _adminPendingProdImg = dataUrl;
+        const prev = document.getElementById('apImagePreview');
+        const wrap = document.getElementById('apImagePreviewWrap');
+        if (prev && wrap) { prev.src = dataUrl; wrap.classList.remove('hidden'); wrap.classList.add('flex'); }
+        const urlIn = document.getElementById('apImageUrl');
+        if (urlIn) urlIn.value = '';
+        showToast('Đã chọn ảnh sản phẩm!', 'success');
+      });
+    }
+
+    function adminPreviewProdUrl(url) {
+      const u = (url || '').trim();
+      const prev = document.getElementById('apImagePreview');
+      const wrap = document.getElementById('apImagePreviewWrap');
+      if (u && (u.startsWith('http://') || u.startsWith('https://') || u.startsWith('data:image/'))) {
+        _adminPendingProdImg = u;
+        if (prev && wrap) { prev.src = u; wrap.classList.remove('hidden'); wrap.classList.add('flex'); }
+      } else if (!u) {
+        _adminPendingProdImg = '';
+        if (wrap) { wrap.classList.add('hidden'); wrap.classList.remove('flex'); }
+      }
+    }
+
+    function adminClearProdImage() {
+      _adminPendingProdImg = '';
+      const f = document.getElementById('apImageFile'); if (f) f.value = '';
+      const u = document.getElementById('apImageUrl'); if (u) u.value = '';
+      const wrap = document.getElementById('apImagePreviewWrap'); if (wrap) { wrap.classList.add('hidden'); wrap.classList.remove('flex'); }
+    }
+
+    function adminTriggerRowImage(id) {
+      _adminRowImgTargetId = id;
+      const inp = document.getElementById('adminRowImgInput');
+      if (inp) { inp.value = ''; inp.click(); }
+    }
+
+    function adminHandleRowImageReplace(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f || !_adminRowImgTargetId) return;
+      const target = productsDB.find(x => x.id === _adminRowImgTargetId);
+      if (!target) return;
+      compressProductImage(f, (dataUrl) => {
+        target.image = dataUrl;
+        saveAll();
+        updateStockCounters();
+        renderShopGrid();
+        switchAdminTab('products');
+        showToast(`Đã cập nhật ảnh cho ${target.id}!`, 'success');
+      });
+    }
+
     function adminAddProduct(e) {
       e.preventDefault();
       const id = 'BF-' + String(Math.floor(100 + Math.random()*899));
       const fruit = document.getElementById('apFruit').value.trim() || 'Mythical';
+      const urlVal = (document.getElementById('apImageUrl')?.value || '').trim();
+      const chosenImg = _adminPendingProdImg || urlVal || makeFruitArtSVG('#0284c7','#7c3aed',`MÃ: ${id}`, fruit.toUpperCase(), 'Hàng mới nhập kho');
       productsDB.unshift({
         id, title: document.getElementById('apTitle').value.trim(),
         category: document.getElementById('apCat').value,
         price: Number(document.getElementById('apPrice').value),
         level: document.getElementById('apLevel').value.trim() || 'Max 2600',
         fruit, sword:'CDK', race:'V4', warranty:'Bảo hành 1 đổi 1', sold:false,
-        image: makeFruitArtSVG('#0284c7','#7c3aed',`MÃ: ${id}`, fruit.toUpperCase(), 'Hàng mới nhập kho')
+        image: chosenImg
       });
-      saveAll(); updateStockCounters(); switchAdminTab('products'); showToast(`Đã thêm ${id}!`, 'success');
+      _adminPendingProdImg = '';
+      saveAll(); updateStockCounters(); renderShopGrid(); switchAdminTab('products'); showToast(`Đã thêm ${id} kèm hình ảnh!`, 'success');
     }
     function adminToggleProdSold(id) { const p = productsDB.find(x=>x.id===id); if(p){ p.sold=!p.sold; saveAll(); updateStockCounters(); switchAdminTab('products'); } }
     function adminEditProdPrice(id) {
