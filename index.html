@@ -129,6 +129,100 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #475569;
     }
+    @keyframes neonFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .header-neon-line {
+      height: 2px;
+      width: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #6366f1, #ec4899, #10b981, #f59e0b, #0ea5e9);
+      background-size: 300% 100%;
+      animation: neonFlow 5s linear infinite;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+    }
+    @keyframes logoOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .logo-orbit-ring {
+      position: absolute;
+      inset: -3px;
+      border-radius: 16px;
+      background: conic-gradient(from 0deg, #38bdf8, #818cf8, #f472b6, #34d399, #38bdf8);
+      animation: logoOrbit 4.2s linear infinite;
+      z-index: 0;
+      opacity: 0.85;
+    }
+    .nav-dock-btn {
+      position: relative;
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .nav-dock-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -10px rgba(56, 189, 248, 0.55);
+    }
+    .mob-menu-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .mob-menu-card:active {
+      transform: scale(0.95);
+    }
+    @keyframes borderGlowPulse {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 18px 42px -16px rgba(14, 165, 233, 0.45); }
+      50% { box-shadow: 0 0 0 1.5px rgba(129, 140, 248, 0.65), 0 22px 50px -14px rgba(56, 189, 248, 0.6); }
+    }
+    @keyframes emeraldRadar {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.38), 0 18px 42px -16px rgba(16, 185, 129, 0.4); }
+      50% { box-shadow: 0 0 0 1.5px rgba(45, 212, 191, 0.7), 0 22px 50px -14px rgba(16, 185, 129, 0.58); }
+    }
+    .showcase-kho {
+      background:
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 12% 85%, rgba(99, 102, 241, 0.22) 0%, transparent 48%),
+        linear-gradient(145deg, rgba(11, 20, 42, 0.96), rgba(8, 13, 28, 0.98));
+      animation: borderGlowPulse 4.5s ease-in-out infinite;
+    }
+    .showcase-bh {
+      background:
+        radial-gradient(circle at 90% 20%, rgba(16, 185, 129, 0.25) 0%, transparent 46%),
+        radial-gradient(circle at 10% 85%, rgba(20, 184, 166, 0.2) 0%, transparent 48%),
+        linear-gradient(145deg, rgba(8, 28, 28, 0.96), rgba(7, 15, 26, 0.98));
+      animation: emeraldRadar 4.8s ease-in-out infinite;
+    }
+    .svc-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+    .svc-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      opacity: 0.95;
+    }
+    .svc-sky::before { background: linear-gradient(90deg, #38bdf8, #6366f1); }
+    .svc-pink::before { background: linear-gradient(90deg, #f472b6, #a855f7); }
+    .svc-emerald::before { background: linear-gradient(90deg, #34d399, #14b8a6); }
+    .svc-amber::before { background: linear-gradient(90deg, #fbbf24, #f97316); }
+    .svc-card:hover { transform: translateY(-6px); }
+    .svc-sky:hover { border-color: rgba(56, 189, 248, 0.65); box-shadow: 0 20px 38px -14px rgba(14, 165, 233, 0.45); }
+    .svc-pink:hover { border-color: rgba(244, 114, 182, 0.65); box-shadow: 0 20px 38px -14px rgba(236, 72, 153, 0.45); }
+    .svc-emerald:hover { border-color: rgba(52, 211, 153, 0.65); box-shadow: 0 20px 38px -14px rgba(16, 185, 129, 0.45); }
+    .svc-amber:hover { border-color: rgba(251, 191, 36, 0.65); box-shadow: 0 20px 38px -14px rgba(245, 158, 11, 0.45); }
+    @keyframes iconFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-icon-float {
+      animation: iconFloat 2.8s ease-in-out infinite;
+    }
     .cosmic-header {
       background: linear-gradient(90deg, rgba(7, 11, 24, 0.96) 0%, rgba(14, 23, 52, 0.94) 50%, rgba(9, 14, 32, 0.96) 100%);
       border-bottom: 1px solid rgba(56, 189, 248, 0.25);
@@ -248,58 +342,125 @@
     <div class="aurora-blob w-72 h-72 bg-emerald-500 bottom-10 left-1/4" style="animation-delay: -9s;"></div>
   </div>
 
-  <!-- TOP NAVBAR (COSMIC SHOP HAI MENU) -->
+  <!-- TOP NAVBAR (EVOLVED CYBER-COSMIC HEADER) -->
   <header class="sticky top-0 z-40 cosmic-header overflow-hidden">
-    <canvas id="headerCosmicCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-65"></canvas>
-    <div class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
-      <!-- Left: Hamburger + Brand -->
-      <div class="flex items-center gap-2 min-w-0 flex-1">
+    <canvas id="headerCosmicCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-80"></canvas>
+
+    <!-- Micro Live Status Strip -->
+    <div class="relative z-10 border-b border-sky-400/15 bg-slate-950/65 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 h-6 sm:h-7 flex items-center justify-between gap-2 text-[9px] sm:text-[11px] font-semibold">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0 truncate">
+          <span class="flex items-center gap-1 text-emerald-300 whitespace-nowrap">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> ONLINE 24/7
+          </span>
+          <span class="hidden sm:inline text-slate-600">•</span>
+          <span class="hidden sm:flex items-center gap-1 text-sky-300 whitespace-nowrap">
+            <i data-lucide="lock" class="w-3 h-3"></i> SHA-256 Anti-Bot
+          </span>
+          <span class="text-slate-600">•</span>
+          <span class="text-amber-300 whitespace-nowrap truncate">Quỹ BH: 18,000,000đ</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-slate-300 shrink-0 tabular-nums">
+          <i data-lucide="clock" class="w-3 h-3 text-sky-400 hidden sm:inline"></i>
+          <span id="liveHeaderClock">--:--:--</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Header Row -->
+    <div class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-[70px] flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Left: Futuristic Hamburger + Orbiting Logo + Brand -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 lg:flex-initial">
         <button id="hamburgerBtn" aria-label="Mở menu vũ trụ Shop Hải"
-          class="p-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-200 transition flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/15">
+          class="btn-shine p-2 sm:p-2.5 rounded-xl bg-gradient-to-br from-sky-500/25 to-indigo-600/25 hover:from-sky-400/35 hover:to-indigo-500/35 border border-sky-400/50 text-sky-100 transition flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/20">
           <i data-lucide="menu" class="w-4 h-4 sm:w-5 sm:h-5"></i>
         </button>
-        <button onclick="navigateTo('home')" class="flex items-center gap-2 text-left min-w-0 group">
-          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/35 shrink-0 border border-sky-300/40">
-            <i data-lucide="shopping-bag" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
+
+        <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left min-w-0 group">
+          <div class="relative w-9 h-9 sm:w-11 sm:h-11 shrink-0">
+            <div class="logo-orbit-ring"></div>
+            <div class="relative z-10 w-full h-full rounded-[13px] bg-slate-950 flex items-center justify-center border border-white/15">
+              <i data-lucide="shopping-bag" class="w-4 h-4 sm:w-5 sm:h-5 text-sky-300 group-hover:scale-110 transition"></i>
+            </div>
           </div>
           <div class="leading-tight min-w-0">
-            <div class="font-black text-[13px] sm:text-base tracking-tight text-white group-hover:text-sky-300 transition truncate">
-              Tạp Hóa Shop Hải
+            <div class="flex items-center gap-1 min-w-0">
+              <span class="font-black text-[13px] sm:text-base tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-200 to-indigo-300 truncate">
+                Tạp Hóa Shop Hải
+              </span>
+              <span class="verified-tick !w-3.5 !h-3.5 sm:!w-4 sm:!h-4 shrink-0" title="Shop Chính Chủ">
+                <i data-lucide="check" class="w-2.5 h-2.5 stroke-[3]"></i>
+              </span>
             </div>
-            <div class="text-[10px] sm:text-[11px] text-sky-300/90 font-semibold truncate">
-              Blox Fruits • TikTok • GDTG
+            <div class="text-[9.5px] sm:text-[11px] text-sky-300/90 font-semibold truncate">
+              honghaiadminvn • Uy Tín Số 1
             </div>
           </div>
         </button>
       </div>
 
-      <!-- Center Desktop Nav Buttons -->
-      <nav class="hidden lg:flex items-center gap-1.5 shrink-0">
-        <button data-nav="home" onclick="navigateTo('home')" class="nav-link px-3 py-2 rounded-xl text-xs xl:text-sm font-bold text-slate-200 hover:text-white hover:bg-sky-500/20 border border-transparent hover:border-sky-400/30 transition flex items-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="home" class="w-4 h-4 text-sky-400"></i> Trang chủ
+      <!-- Center: Elevated Desktop Glass Dock Navigation -->
+      <nav class="hidden lg:flex items-center gap-1.5 bg-slate-950/70 backdrop-blur-xl border border-sky-400/25 rounded-2xl p-1.5 shadow-xl shadow-black/30">
+        <button data-nav="home" onclick="navigateTo('home')" class="nav-link nav-dock-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-100 hover:bg-sky-500/20 border border-transparent hover:border-sky-400/35 flex items-center gap-2 whitespace-nowrap">
+          <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center"><i data-lucide="home" class="w-3.5 h-3.5"></i></span>
+          <span class="text-left leading-tight">
+            <span class="block text-white text-xs">Trang chủ</span>
+            <span class="block text-[9px] text-sky-300/80 font-semibold">Tổng quan</span>
+          </span>
         </button>
-        <button data-nav="shop" onclick="navigateTo('shop')" class="nav-link px-3 py-2 rounded-xl text-xs xl:text-sm font-bold text-slate-200 hover:text-white hover:bg-indigo-500/20 border border-transparent hover:border-indigo-400/30 transition flex items-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="gamepad-2" class="w-4 h-4 text-indigo-400"></i> Kho Blox Fruits
+
+        <button data-nav="shop" onclick="navigateTo('shop')" class="nav-link nav-dock-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-100 hover:bg-indigo-500/20 border border-transparent hover:border-indigo-400/40 flex items-center gap-2 whitespace-nowrap">
+          <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center"><i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i></span>
+          <span class="text-left leading-tight">
+            <span class="flex items-center gap-1 text-white text-xs">Kho Acc <span class="px-1 py-0.2 rounded bg-rose-500 text-[8px] font-black text-white">HOT</span></span>
+            <span class="block text-[9px] text-indigo-300/80 font-semibold">Blox Fruits</span>
+          </span>
         </button>
-        <button data-nav="admins" onclick="openInsurancePolicyModal()" class="nav-link px-3 py-2 rounded-xl text-xs xl:text-sm font-bold text-emerald-200 hover:text-white bg-emerald-500/10 hover:bg-emerald-500/25 border border-emerald-400/30 transition flex items-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> Check Quỹ BH
+
+        <button data-nav="admins" onclick="openInsurancePolicyModal()" class="nav-link nav-dock-btn px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-100 bg-emerald-500/10 hover:bg-emerald-500/25 border border-emerald-400/30 flex items-center gap-2 whitespace-nowrap">
+          <span class="w-7 h-7 rounded-lg bg-emerald-500/25 text-emerald-300 flex items-center justify-center"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i></span>
+          <span class="text-left leading-tight">
+            <span class="block text-emerald-200 text-xs">Check Quỹ BH</span>
+            <span class="block text-[9px] text-emerald-300/80 font-semibold">3 Admin Real</span>
+          </span>
         </button>
-        <button onclick="openTopupModal()" class="btn-shine px-3.5 py-2 rounded-xl text-xs xl:text-sm font-extrabold text-slate-950 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 shadow-lg shadow-amber-500/25 transition flex items-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="wallet" class="w-4 h-4"></i> Nạp tiền
+
+        <button onclick="openTopupModal()" class="btn-shine nav-dock-btn px-3.5 py-1.5 rounded-xl text-xs font-black text-slate-950 bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 hover:from-amber-200 hover:to-orange-300 shadow-lg shadow-amber-500/30 flex items-center gap-2 whitespace-nowrap">
+          <span class="w-7 h-7 rounded-lg bg-slate-950/15 text-slate-950 flex items-center justify-center"><i data-lucide="qr-code" class="w-3.5 h-3.5"></i></span>
+          <span class="text-left leading-tight">
+            <span class="block text-slate-950 text-xs font-black">Nạp tiền</span>
+            <span class="block text-[9px] text-slate-900/80 font-bold">ZaloPay QR</span>
+          </span>
         </button>
       </nav>
 
-      <!-- Right: Auth / User Balance (always single line) -->
+      <!-- Right: Auth / User Balance -->
       <div class="flex items-center gap-1.5 shrink-0" id="headerRightArea"></div>
     </div>
 
-    <!-- Mobile Quick Grid Action Bar (4 equal buttons, zero clipping) -->
-    <div class="relative z-10 lg:hidden grid grid-cols-4 gap-1.5 px-3 pb-2.5">
-      <button onclick="navigateTo('home')" class="py-1.5 px-1 rounded-lg bg-slate-800/90 border border-slate-700 text-[10px] sm:text-xs font-bold text-white text-center truncate">Trang chủ</button>
-      <button onclick="navigateTo('shop')" class="py-1.5 px-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-[10px] sm:text-xs font-bold text-indigo-200 text-center truncate">Kho Acc</button>
-      <button onclick="openInsurancePolicyModal()" class="py-1.5 px-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-[10px] sm:text-xs font-bold text-emerald-200 text-center truncate">Check BH</button>
-      <button onclick="openTopupModal()" class="py-1.5 px-1 rounded-lg bg-gradient-to-r from-amber-400 to-orange-400 text-[10px] sm:text-xs font-black text-slate-950 text-center truncate">Nạp tiền</button>
+    <!-- Mobile Evolved 4-Card Glowing Menu Bar -->
+    <div class="relative z-10 lg:hidden grid grid-cols-4 gap-1.5 px-2.5 pb-2.5">
+      <button onclick="navigateTo('home')" class="mob-menu-card rounded-xl bg-slate-900/90 border border-sky-400/30 py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 shadow-md">
+        <i data-lucide="home" class="w-3.5 h-3.5 text-sky-400"></i>
+        <span class="text-[10px] font-bold text-white leading-tight truncate max-w-full">Trang chủ</span>
+      </button>
+      <button onclick="navigateTo('shop')" class="mob-menu-card rounded-xl bg-gradient-to-b from-indigo-500/25 to-slate-900/90 border border-indigo-400/45 py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 shadow-md">
+        <span class="absolute top-0.5 right-1 w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
+        <i data-lucide="gamepad-2" class="w-3.5 h-3.5 text-indigo-300"></i>
+        <span class="text-[10px] font-bold text-indigo-100 leading-tight truncate max-w-full">Kho Acc</span>
+      </button>
+      <button onclick="openInsurancePolicyModal()" class="mob-menu-card rounded-xl bg-gradient-to-b from-emerald-500/25 to-slate-900/90 border border-emerald-400/45 py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 shadow-md">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-300"></i>
+        <span class="text-[10px] font-bold text-emerald-100 leading-tight truncate max-w-full">Check BH</span>
+      </button>
+      <button onclick="openTopupModal()" class="btn-shine mob-menu-card rounded-xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-400 border border-amber-200/70 py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 shadow-lg shadow-amber-500/25">
+        <i data-lucide="wallet" class="w-3.5 h-3.5 text-slate-950"></i>
+        <span class="text-[10px] font-black text-slate-950 leading-tight truncate max-w-full">Nạp tiền</span>
+      </button>
     </div>
+
+    <!-- Animated Neon Rainbow Bottom Line -->
+    <div class="header-neon-line relative z-10"></div>
   </header>
 
   <!-- HAMBURGER SLIDE-OUT DRAWER -->
@@ -472,87 +633,234 @@
         </div>
       </div>
 
-      <!-- Featured Kho Acc Blox Fruits Card -->
-      <div class="reveal glow-card rounded-3xl p-5 sm:p-7 border border-sky-400/35 card-hover">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-start gap-3.5 sm:gap-4 min-w-0">
-            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/30 shrink-0">
-              <i data-lucide="swords" class="w-6 h-6 sm:w-7 sm:h-7 text-white"></i>
+      <!-- 1. SIÊU PHẨM KHO ACC BLOX FRUITS -->
+      <div class="reveal showcase-kho relative rounded-3xl overflow-hidden p-5 sm:p-8 border border-sky-400/40">
+        <!-- Subtle decorative grid overlay -->
+        <div class="absolute inset-0 opacity-[0.07] pointer-events-none"
+             style="background-image: linear-gradient(rgba(125,211,252,1) 1px, transparent 1px), linear-gradient(90deg, rgba(125,211,252,1) 1px, transparent 1px); background-size: 28px 28px;"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-4 max-w-2xl min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-lg shadow-rose-500/30 flex items-center gap-1">
+                <i data-lucide="flame" class="w-3 h-3"></i> HOT DEAL
+              </span>
+              <span id="homeKhoBadge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40 whitespace-nowrap">
+                Còn 6 tài khoản
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+                Từ 49.000đ → 450.000đ
+              </span>
             </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-lg sm:text-2xl font-black text-white">Kho Acc Blox Fruits</h2>
-                <span id="homeKhoBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/35 whitespace-nowrap">
-                  Còn 6 tài khoản
-                </span>
+
+            <div class="flex items-start gap-3.5 sm:gap-4">
+              <div class="animate-icon-float w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-xl shadow-sky-500/40 border border-sky-200/40 shrink-0">
+                <i data-lucide="swords" class="w-7 h-7 sm:w-8 sm:h-8 text-white"></i>
               </div>
-              <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
-                Đầy đủ acc Sea 3 Max Level, trái ác quỷ thần thoại (Kitsune, Leopard, Dragon, Dough V2), kèm CDK/Soul Guitar và bảo hành rõ ràng.
-              </p>
+              <div class="min-w-0">
+                <h2 class="text-xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-200 to-indigo-300 leading-tight">
+                  Kho Acc Blox Fruits
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+                  Tuyển chọn tài khoản Sea 3 Max Level, full trái ác quỷ thần thoại (Kitsune, Leopard, Dragon, Dough V2), kèm CDK/Soul Guitar, tộc V4 và bảo hành rõ ràng 1 đổi 1.
+                </p>
+              </div>
+            </div>
+
+            <!-- Feature mini-pills -->
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <div class="rounded-xl bg-slate-950/75 border border-sky-400/25 p-2.5 text-center">
+                <p class="text-[10px] text-slate-400 font-semibold">Cấp độ</p>
+                <p class="text-xs sm:text-sm font-black text-sky-300 mt-0.5 truncate">MAX 2600</p>
+              </div>
+              <div class="rounded-xl bg-slate-950/75 border border-indigo-400/25 p-2.5 text-center">
+                <p class="text-[10px] text-slate-400 font-semibold">Bảo hành</p>
+                <p class="text-xs sm:text-sm font-black text-indigo-300 mt-0.5 truncate">1 Đổi 1</p>
+              </div>
+              <div class="rounded-xl bg-slate-950/75 border border-amber-400/25 p-2.5 text-center">
+                <p class="text-[10px] text-slate-400 font-semibold">Giao acc</p>
+                <p class="text-xs sm:text-sm font-black text-amber-300 mt-0.5 truncate">Tức thì</p>
+              </div>
             </div>
           </div>
-          <button onclick="navigateTo('shop')" class="btn-shine w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 hover:from-sky-300 hover:to-blue-400 text-slate-950 font-black text-sm transition shrink-0 flex items-center justify-center gap-2 shadow-lg shadow-sky-500/25">
-            Truy cập kho ngay <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </button>
+
+          <div class="flex flex-col gap-2.5 w-full lg:w-64 shrink-0">
+            <button onclick="navigateTo('shop')" class="btn-shine w-full px-6 py-4 rounded-2xl bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-500 hover:from-sky-300 hover:to-indigo-400 text-white font-black text-sm shadow-xl shadow-sky-500/35 transition flex items-center justify-center gap-2 border border-sky-200/30">
+              <i data-lucide="rocket" class="w-4 h-4"></i> Truy cập kho ngay
+            </button>
+            <button onclick="setShopCategory('mythical'); navigateTo('shop')" class="w-full px-4 py-2.5 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-sky-400/30 text-sky-200 font-bold text-xs transition flex items-center justify-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i> Lọc Trái Thần Thoại
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Check Quỹ Bảo Hiểm Admin GDV Button -->
-      <div class="reveal glow-card rounded-3xl p-5 sm:p-7 border border-emerald-400/40 bg-gradient-to-r from-emerald-950/40 via-slate-900/85 to-sky-950/35 card-hover">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-start gap-3.5 sm:gap-4 min-w-0">
-            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/30 shrink-0">
-              <i data-lucide="shield-check" class="w-6 h-6 sm:w-7 sm:h-7 text-slate-950"></i>
+      <!-- 2. SIÊU PHẨM CHECK QUỸ BẢO HIỂM ADMIN GDV -->
+      <div class="reveal showcase-bh relative rounded-3xl overflow-hidden p-5 sm:p-8 border border-emerald-400/45">
+        <div class="absolute inset-0 opacity-[0.06] pointer-events-none"
+             style="background-image: radial-gradient(rgba(52,211,153,1) 1px, transparent 1px); background-size: 20px 20px;"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-4 max-w-2xl min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/45 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> ĐÃ XÁC MINH
+              </span>
+              <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-teal-500/20 text-teal-200 border border-teal-400/35">
+                honghaiadminvn
+              </span>
             </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-lg sm:text-2xl font-black text-white leading-snug">Check Quỹ Bảo Hiểm Admin GDV</h2>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 whitespace-nowrap">
-                  honghaiadminvn
-                </span>
+
+            <div class="flex items-start gap-3.5 sm:gap-4">
+              <div class="animate-icon-float w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-emerald-300 via-emerald-500 to-teal-600 flex items-center justify-center shadow-xl shadow-emerald-500/35 border border-emerald-200/50 shrink-0" style="animation-delay: 0.4s;">
+                <i data-lucide="shield-check" class="w-7 h-7 sm:w-8 sm:h-8 text-slate-950"></i>
               </div>
-              <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
-                Xem quy định Quỹ Bảo Hiểm Check Uy Tín và truy cập danh sách Admin GDV chính chủ để kiểm tra tên, Zalo Real và dịch vụ.
-              </p>
+              <div class="min-w-0">
+                <h2 class="text-xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-emerald-200 to-teal-300 leading-tight">
+                  Check Quỹ Bảo Hiểm Admin GDV
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-200 mt-1.5 leading-relaxed">
+                  Kiểm tra quy định Quỹ Bảo Hiểm Check Uy Tín và xác minh chính chủ tên, SĐT Zalo Real cùng quỹ cọc bảo hiểm trước mọi giao dịch tránh nick Fake.
+                </p>
+              </div>
+            </div>
+
+            <!-- Compact insurance breakdown strip -->
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <div class="rounded-xl bg-slate-950/75 border border-sky-400/30 p-2.5 text-center">
+                <p class="text-[10px] text-sky-300 font-bold truncate">ADMIN 1</p>
+                <p class="text-xs sm:text-sm font-black text-white mt-0.5 tabular-nums">10,000,000đ</p>
+              </div>
+              <div class="rounded-xl bg-slate-950/75 border border-emerald-400/30 p-2.5 text-center">
+                <p class="text-[10px] text-emerald-300 font-bold truncate">ADMIN 2</p>
+                <p class="text-xs sm:text-sm font-black text-white mt-0.5 tabular-nums">3,000,000đ</p>
+              </div>
+              <div class="rounded-xl bg-slate-950/75 border border-violet-400/30 p-2.5 text-center">
+                <p class="text-[10px] text-violet-300 font-bold truncate">ADMIN 3</p>
+                <p class="text-xs sm:text-sm font-black text-white mt-0.5 tabular-nums">5,000,000đ</p>
+              </div>
             </div>
           </div>
-          <button onclick="openInsurancePolicyModal()" class="btn-shine w-full sm:w-auto px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition shrink-0 flex items-center justify-center gap-2">
-            <i data-lucide="shield-alert" class="w-4 h-4 shrink-0"></i> Check Quỹ Bảo Hiểm Admin GDV
-          </button>
+
+          <div class="flex flex-col gap-2.5 w-full lg:w-64 shrink-0">
+            <button onclick="openInsurancePolicyModal()" class="btn-shine w-full px-5 py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-black text-xs sm:text-sm shadow-xl shadow-emerald-500/35 transition flex items-center justify-center gap-2 border border-emerald-100/40">
+              <i data-lucide="shield-alert" class="w-4 h-4 shrink-0"></i> Mở Check Quỹ Bảo Hiểm
+            </button>
+            <div class="text-center text-[11px] font-semibold text-emerald-300/90 flex items-center justify-center gap-1">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Tổng quỹ bảo hiểm: 18,000,000đ
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Dịch vụ nổi bật của Shop Hải -->
+      <!-- 3. SIÊU PHẨM DỊCH VỤ TẠI SHOP HẢI -->
       <div class="space-y-4">
-        <div class="reveal flex items-end justify-between gap-2">
+        <div class="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <h2 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
-              <i data-lucide="sparkles" class="w-5 h-5 text-amber-400"></i>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/35 mb-1.5">
+              <i data-lucide="sparkles" class="w-3 h-3"></i> Hệ sinh thái đa dịch vụ
+            </span>
+            <h2 class="text-xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-200 to-amber-200">
               Dịch Vụ Tại Shop Hải
             </h2>
-            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Đa dạng dịch vụ uy tín, xử lý nhanh qua hệ thống Admin cọc.</p>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Toàn bộ dịch vụ được bảo trợ và hỗ trợ trực tiếp bởi hệ thống Admin cọc.</p>
           </div>
+          <span class="text-[11px] font-bold text-sky-300 flex items-center gap-1 w-fit">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> 4 dịch vụ đang hoạt động
+          </span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div onclick="navigateTo('shop')" class="reveal reveal-d1 glow-card rounded-2xl p-4 sm:p-5 cursor-pointer card-hover space-y-2.5">
-            <div class="w-11 h-11 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center"><i data-lucide="gamepad-2" class="w-5 h-5"></i></div>
-            <h3 class="font-extrabold text-white text-sm sm:text-base">Mua Bán Acc Blox Fruits</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">Acc Sea 3 Max, trái thần thoại, bảo hành rõ ràng 1 đổi 1.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+          <!-- Service 01 -->
+          <div onclick="navigateTo('shop')" class="reveal reveal-d1 svc-card svc-sky glass-strong rounded-3xl p-5 cursor-pointer flex flex-col justify-between gap-4 border border-sky-400/25">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-sky-500/30">
+                  <i data-lucide="gamepad-2" class="w-6 h-6"></i>
+                </div>
+                <div class="text-right">
+                  <span class="block text-[10px] font-black text-slate-500">01</span>
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/35">HOT • TỰ ĐỘNG</span>
+                </div>
+              </div>
+              <div>
+                <h3 class="font-black text-white text-base leading-snug">Mua Bán Acc Blox Fruits</h3>
+                <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Acc Sea 3 Max, trái thần thoại Kitsune / Dragon / Leopard, bảo hành 1 đổi 1.</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-800/90 text-xs font-extrabold text-sky-300">
+              <span>Khám phá kho</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </div>
           </div>
-          <div onclick="openInsurancePolicyModal()" class="reveal reveal-d2 glow-card rounded-2xl p-4 sm:p-5 cursor-pointer card-hover space-y-2.5">
-            <div class="w-11 h-11 rounded-xl bg-pink-500/20 text-pink-400 flex items-center justify-center"><i data-lucide="video" class="w-5 h-5"></i></div>
-            <h3 class="font-extrabold text-white text-sm sm:text-base">Thu Mua Kênh TikTok</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">Định giá nhanh, sang tên an toàn qua Admin Top 1 &amp; Admin 2.</p>
+
+          <!-- Service 02 -->
+          <div onclick="openInsurancePolicyModal()" class="reveal reveal-d2 svc-card svc-pink glass-strong rounded-3xl p-5 cursor-pointer flex flex-col justify-between gap-4 border border-pink-400/25">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-400 to-purple-600 text-white flex items-center justify-center shadow-lg shadow-pink-500/30">
+                  <i data-lucide="video" class="w-6 h-6"></i>
+                </div>
+                <div class="text-right">
+                  <span class="block text-[10px] font-black text-slate-500">02</span>
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-pink-500/20 text-pink-300 border border-pink-400/35">UY TÍN</span>
+                </div>
+              </div>
+              <div>
+                <h3 class="font-black text-white text-base leading-snug">Thu Mua Kênh TikTok</h3>
+                <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Định giá kênh nhanh, sang tên chuẩn an toàn qua Admin 1 &amp; Admin 2 chính chủ.</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-800/90 text-xs font-extrabold text-pink-300">
+              <span>Xem Admin phụ trách</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </div>
           </div>
-          <div onclick="openInsurancePolicyModal()" class="reveal reveal-d3 glow-card rounded-2xl p-4 sm:p-5 cursor-pointer card-hover space-y-2.5">
-            <div class="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center"><i data-lucide="handshake" class="w-5 h-5"></i></div>
-            <h3 class="font-extrabold text-white text-sm sm:text-base">Giao Dịch Trung Gian</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">Giữ tiền &amp; bảo hiểm an toàn tuyệt đối lên đến 10,000,000đ.</p>
+
+          <!-- Service 03 -->
+          <div onclick="openInsurancePolicyModal()" class="reveal reveal-d3 svc-card svc-emerald glass-strong rounded-3xl p-5 cursor-pointer flex flex-col justify-between gap-4 border border-emerald-400/25">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/30">
+                  <i data-lucide="handshake" class="w-6 h-6"></i>
+                </div>
+                <div class="text-right">
+                  <span class="block text-[10px] font-black text-slate-500">03</span>
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">BẢO HIỂM</span>
+                </div>
+              </div>
+              <div>
+                <h3 class="font-black text-white text-base leading-snug">Giao Dịch Trung Gian</h3>
+                <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Giữ tiền &amp; bảo vệ 2 bên an toàn tuyệt đối theo quỹ bảo hiểm đến 10,000,000đ.</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-800/90 text-xs font-extrabold text-emerald-300">
+              <span>Check quỹ cọc</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </div>
           </div>
-          <div onclick="openInsurancePolicyModal()" class="reveal reveal-d4 glow-card rounded-2xl p-4 sm:p-5 cursor-pointer card-hover space-y-2.5">
-            <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center"><i data-lucide="repeat" class="w-5 h-5"></i></div>
-            <h3 class="font-extrabold text-white text-sm sm:text-base">Đổi Tiền &amp; Gạch Thẻ</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">Tốc độ xử lý nhanh, chiết khấu tốt qua Admin 3 chính chủ.</p>
+
+          <!-- Service 04 -->
+          <div onclick="openInsurancePolicyModal()" class="reveal reveal-d4 svc-card svc-amber glass-strong rounded-3xl p-5 cursor-pointer flex flex-col justify-between gap-4 border border-amber-400/25">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 text-slate-950 flex items-center justify-center shadow-lg shadow-amber-500/30">
+                  <i data-lucide="repeat" class="w-6 h-6"></i>
+                </div>
+                <div class="text-right">
+                  <span class="block text-[10px] font-black text-slate-500">04</span>
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/35">SIÊU TỐC</span>
+                </div>
+              </div>
+              <div>
+                <h3 class="font-black text-white text-base leading-snug">Đổi Tiền &amp; Gạch Thẻ</h3>
+                <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Xử lý nhanh gọn, chiết khấu minh bạch trực tiếp qua Admin 3 chính chủ.</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-800/90 text-xs font-extrabold text-amber-300">
+              <span>Liên hệ GDV</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </div>
           </div>
         </div>
       </div>
@@ -2913,33 +3221,77 @@
     // COSMIC ORBIT CANVAS FOR HEADER & DRAWER (VŨ TRỤ XOAY QUANH QUẢ CẦU)
     // =========================================================================
     let headerStars = [];
+    function startLiveHeaderClock() {
+      const el = document.getElementById('liveHeaderClock');
+      if (!el) return;
+      const update = () => {
+        const now = new Date();
+        el.textContent = now.toLocaleTimeString('vi-VN', { hour12: false });
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
     function initHeaderCosmic() {
+      startLiveHeaderClock();
       const canvas = document.getElementById('headerCosmicCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
+      let meteors = [];
+      let t = 0;
       const resize = () => {
         canvas.width = canvas.parentElement.offsetWidth || 1200;
-        canvas.height = canvas.parentElement.offsetHeight || 72;
-        headerStars = Array.from({ length: 42 }, () => ({
+        canvas.height = canvas.parentElement.offsetHeight || 110;
+        headerStars = Array.from({ length: 65 }, () => ({
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
-          r: 0.7 + Math.random() * 1.5,
-          vx: (Math.random() - 0.5) * 0.25,
-          a: 0.25 + Math.random() * 0.65
+          r: 0.6 + Math.random() * 1.7,
+          vx: (Math.random() - 0.5) * 0.22,
+          phase: Math.random() * Math.PI * 2,
+          color: Math.random() > 0.72 ? '#a5b4fc' : Math.random() > 0.5 ? '#7dd3fc' : '#f8fafc'
         }));
       };
       resize();
       window.addEventListener('resize', resize);
       function tick() {
+        t += 0.03;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         for (const s of headerStars) {
+          const alpha = 0.28 + 0.6 * (0.5 + 0.5 * Math.sin(t + s.phase));
+          ctx.globalAlpha = alpha;
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(186, 230, 253, ${s.a})`;
+          ctx.fillStyle = s.color;
           ctx.fill();
           s.x += s.vx;
           if (s.x < 0) s.x = canvas.width;
           if (s.x > canvas.width) s.x = 0;
+        }
+        ctx.globalAlpha = 1;
+        // Occasional glowing shooting star
+        if (Math.random() < 0.015 && meteors.length < 2) {
+          meteors.push({
+            x: Math.random() * canvas.width * 0.75,
+            y: Math.random() * canvas.height * 0.45,
+            vx: 5.5 + Math.random() * 3,
+            vy: 1.4 + Math.random() * 1.1,
+            life: 1
+          });
+        }
+        meteors = meteors.filter(m => m.life > 0);
+        for (const m of meteors) {
+          const grad = ctx.createLinearGradient(m.x, m.y, m.x - 45, m.y - 12);
+          grad.addColorStop(0, `rgba(125, 211, 252, ${m.life})`);
+          grad.addColorStop(1, 'rgba(125, 211, 252, 0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(m.x - 45, m.y - 12);
+          ctx.stroke();
+          m.x += m.vx;
+          m.y += m.vy;
+          m.life -= 0.032;
         }
         requestAnimationFrame(tick);
       }
