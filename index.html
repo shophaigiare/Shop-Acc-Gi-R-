@@ -4034,5 +4034,164 @@
       refreshIcons();
     });
   </script>
+
+  <script>
+    // =========================================================================
+    // CẦU NỐI ĐỒNG BỘ THẬT ĐA THIẾT BỊ (BACKEND + DATABASE + SSE REALTIME)
+    // =========================================================================
+    (function() {
+      const TOKEN_KEY = 'shophai_api_token_v1';
+      window.LIVE_SERVER = false;
+      window.apiToken = localStorage.getItem(TOKEN_KEY) || '';
+
+      async function apiReq(url, opts = {}) {
+        const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+        if (window.apiToken) headers['Authorization'] = 'Bearer ' + window.apiToken;
+        const res = await fetch(url, Object.assign({}, opts, { headers }));
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        return data;
+      }
+      window.apiReq = apiReq;
+
+      function setSyncBadge(online) {
+        let b = document.getElementById('liveServerBadge');
+        if (!b) {
+          const strip = document.querySelector('header .flex.items-center.gap-1\.5.shrink-0');
+          if (strip) {
+            b = document.createElement('span');
+            b.id = 'liveServerBadge';
+            b.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold border whitespace-nowrap';
+            strip.prepend(b);
+          }
+        }
+        if (b) {
+          if (online) {
+            b.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold border bg-emerald-500/20 border-emerald-400/40 text-emerald-200 whitespace-nowrap';
+            b.textContent = '● Live Sync';
+          } else {
+            b.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold border bg-amber-500/15 border-amber-400/35 text-amber-200 whitespace-nowrap';
+            b.textContent = '● Cục bộ';
+          }
+        }
+      }
+
+      async function pullBootstrap() {
+        try {
+          const data = await apiReq('/api/bootstrap');
+          if (Array.isArray(data.products)) { productsDB = data.products; }
+          if (Array.isArray(data.reviews)) { reviewsDB = data.reviews; }
+          if (Array.isArray(data.posts)) { postsDB = data.posts; }
+          if (Array.isArray(data.coupons)) { couponsDB = data.coupons; }
+          if (data.siteSettings) {
+            if (data.siteSettings.uiTheme && typeof applyUiTheme === 'function') applyUiTheme(data.siteSettings.uiTheme);
+            if (data.siteSettings.season && typeof applySeasonTheme === 'function') applySeasonTheme(data.siteSettings.season);
+          }
+          if (data.currentUser) {
+            usersDB[data.currentUser.username] = Object.assign({}, usersDB[data.currentUser.username] || {}, data.currentUser);
+            currentUsername = data.currentUser.username;
+          }
+          if (typeof updateStockCounters === 'function') updateStockCounters();
+          if (typeof renderHomeReviews === 'function') renderHomeReviews();
+          if (typeof renderShopGrid === 'function') renderShopGrid();
+          if (typeof renderShopReviews === 'function') renderShopReviews();
+          if (typeof renderCommunityFeed === 'function') renderCommunityFeed();
+          if (typeof renderHeader === 'function') renderHeader();
+          if (typeof currentView !== 'undefined' && currentView === 'profile' && typeof renderProfileView === 'function') renderProfileView();
+          if (typeof currentView !== 'undefined' && currentView === 'adminPanel' && typeof renderAdminPanel === 'function') renderAdminPanel();
+        } catch (e) { console.warn('Sync pull failed:', e.message); }
+      }
+      window.pullBootstrap = pullBootstrap;
+
+      async function syncProfileToServer() {
+        if (!window.LIVE_SERVER || !window.apiToken) return;
+        const u = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+        if (!u) return;
+        try {
+          await apiReq('/api/profile', {
+            method: 'PATCH',
+            body: JSON.stringify({
+              slug: u.slug, bio: u.bio, avatarMode: u.avatarMode, avatar: u.avatar,
+              avatar3d: u.avatar3d, profileFrame: u.profileFrame,
+              coverPreset: u.coverPreset, coverImage: u.coverImage, vipEffect: u.vipEffect
+            })
+          });
+        } catch (e) { console.warn('Profile sync failed:', e.message); }
+      }
+      window.syncProfileToServer = syncProfileToServer;
+
+      // Wrap save* customization hooks so they push immediately to real server
+      const origSave3D = window.saveStudio3D;
+      if (typeof origSave3D === 'function') {
+        window.saveStudio3D = function() { origSave3D(); syncProfileToServer(); };
+      }
+      ['saveUserBio', 'selectProfileFrame', 'selectCoverPreset', 'selectVipEffect', 'saveUserSlug', 'toggleProfileAvatarMode'].forEach(fn => {
+        const orig = window[fn];
+        if (typeof orig === 'function') {
+          window[fn] = function() { orig.apply(this, arguments); syncProfileToServer(); };
+        }
+      });
+
+      // Override public profile loader to fetch from real server database when online
+      const origOpenPub = window.openPublicProfilePage;
+      if (typeof origOpenPub === 'function') {
+        window.openPublicProfilePage = async function(slugArg) {
+          if (!window.LIVE_SERVER) return origOpenPub(slugArg);
+          const me = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+          const slug = String(slugArg || (me ? me.slug || me.username : 'minhhoang99')).toLowerCase();
+          try {
+            const data = await apiReq('/api/public/@' + encodeURIComponent(slug));
+            if (data && data.profile) {
+              usersDB[data.profile.username] = Object.assign({}, usersDB[data.profile.username] || {}, data.profile);
+              window._activePublicSlug = data.profile.slug;
+              window.location.hash = '#/@' + data.profile.slug;
+              renderPublicProfile(data.profile);
+              navigateTo('publicProfile');
+              return;
+            }
+          } catch (e) {
+            return origOpenPub(slugArg);
+          }
+        };
+      }
+
+      async function bootLiveSync() {
+        try {
+          const r = await fetch('/api/health', { cache: 'no-store' });
+          if (!r.ok) { setSyncBadge(false); return; }
+          const h = await r.json();
+          if (!h || !h.ok) { setSyncBadge(false); return; }
+          window.LIVE_SERVER = true;
+          setSyncBadge(true);
+          await pullBootstrap();
+          // Open SSE stream for real-time updates across ALL devices
+          const es = new EventSource('/api/events');
+          es.onmessage = (ev) => {
+            try {
+              const msg = JSON.parse(ev.data);
+              if (msg.type === 'sync') {
+                pullBootstrap();
+                if (msg.scope === 'profile' && msg.slug && window._activePublicSlug === msg.slug && currentView === 'publicProfile') {
+                  window.openPublicProfilePage(msg.slug);
+                }
+              }
+            } catch (_) {}
+          };
+          es.onerror = () => setSyncBadge(false);
+          es.onopen = () => setSyncBadge(true);
+        } catch (_) {
+          window.LIVE_SERVER = false;
+          setSyncBadge(false);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => setTimeout(bootLiveSync, 350));
+      } else {
+        setTimeout(bootLiveSync, 350);
+      }
+    })();
+  </script>
+
 </body>
 </html>
