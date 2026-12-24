@@ -384,6 +384,9 @@
     }
     .avatar3d-stage:active { cursor: grabbing; }
   </style>
+  <!-- Firebase Firestore SDK (Real-Time Multi-Device Sync) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
 
@@ -4037,487 +4040,264 @@
 
   <script>
     // =========================================================================
-    // CẦU NỐI ĐỒNG BỘ THẬT 100% (REAL MULTI-PATH URLs + API + SSE REALTIME)
+    // KẾT NỐI FIREBASE FIRESTORE THẬT — ĐỒNG BỘ ĐA THIẾT BỊ REALTIME
+    // Project: shophaimmo (chạy thẳng trên GitHub Pages, không cần server riêng)
     // =========================================================================
     (function() {
-      const TOKEN_KEY = 'shophai_api_token_v1';
-      window.LIVE_SERVER = false;
-      window.apiToken = localStorage.getItem(TOKEN_KEY) || '';
-
-      const VIEW_PATHS = {
-        home: '/',
-        shop: '/shop',
-        community: '/community',
-        admins: '/admins',
-        profile: '/profile',
-        adminPanel: '/admin',
-        hub: '/hub'
+      const firebaseConfig = {
+        apiKey: "AIzaSyCeAvc_Bo28MDEbQhrXXu39hgd5st_IV9g",
+        authDomain: "shophaimmo.firebaseapp.com",
+        projectId: "shophaimmo",
+        storageBucket: "shophaimmo.firebasestorage.app",
+        messagingSenderId: "191719092633",
+        appId: "1:191719092633:web:ef1aaa96657188d5626308",
+        measurementId: "G-QPMTJZWJ3E"
       };
-      const PATH_VIEWS = Object.fromEntries(Object.entries(VIEW_PATHS).map(([k, v]) => [v, k]));
 
-      async function apiReq(url, opts = {}) {
-        const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
-        if (window.apiToken) headers['Authorization'] = 'Bearer ' + window.apiToken;
-        const res = await fetch(url, Object.assign({}, opts, { headers }));
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
-        return data;
-      }
-      window.apiReq = apiReq;
+      window.FIREBASE_READY = false;
+      let fbDb = null;
 
-      function setSyncBadge(online, onlineCount) {
-        let b = document.getElementById('liveServerBadge');
+      function setFbBadge(state, text) {
+        let b = document.getElementById('fbLiveBadge');
         if (!b) {
           const strip = document.querySelector('header .flex.items-center.gap-1\\.5.shrink-0');
           if (strip) {
             b = document.createElement('span');
-            b.id = 'liveServerBadge';
+            b.id = 'fbLiveBadge';
+            b.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold border whitespace-nowrap';
             strip.prepend(b);
           }
         }
         if (!b) return;
-        if (online) {
-          b.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold border bg-emerald-500/20 border-emerald-400/40 text-emerald-200 whitespace-nowrap';
-          b.textContent = onlineCount ? `● Live (${onlineCount} online)` : '● Live Server';
+        if (state === 'ok') {
+          b.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold border bg-emerald-500/20 border-emerald-400/45 text-emerald-200 whitespace-nowrap';
+          b.textContent = text || '● Live Cloud';
+        } else if (state === 'err') {
+          b.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold border bg-rose-500/20 border-rose-400/45 text-rose-200 whitespace-nowrap';
+          b.textContent = text || '● Chưa bật Firestore';
         } else {
           b.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold border bg-amber-500/15 border-amber-400/35 text-amber-200 whitespace-nowrap';
-          b.textContent = '● Chưa nối Server';
+          b.textContent = text || '● Đang nối Cloud...';
         }
       }
 
-      async function pullBootstrap() {
+      function refreshUI() {
         try {
-          const data = await apiReq('/api/bootstrap');
-          if (Array.isArray(data.products)) productsDB = data.products;
-          if (Array.isArray(data.reviews)) reviewsDB = data.reviews;
-          if (Array.isArray(data.posts)) postsDB = data.posts;
-          if (Array.isArray(data.coupons)) couponsDB = data.coupons;
-          if (data.siteSettings) {
-            if (data.siteSettings.uiTheme && typeof applyUiTheme === 'function') applyUiTheme(data.siteSettings.uiTheme);
-            if (data.siteSettings.season && typeof applySeasonTheme === 'function') applySeasonTheme(data.siteSettings.season);
+          if (typeof updateStockCounters === 'function') updateStockCounters();
+          if (typeof renderHomeReviews === 'function') renderHomeReviews();
+          if (typeof renderShopGrid === 'function') renderShopGrid();
+          if (typeof renderShopReviews === 'function') renderShopReviews();
+          if (typeof renderCommunityFeed === 'function') renderCommunityFeed();
+          if (typeof renderHeader === 'function') renderHeader();
+          if (typeof currentView !== 'undefined' && currentView === 'adminPanel' && typeof switchAdminTab === 'function') {
+            switchAdminTab(currentAdminTab || 'stats');
           }
-          if (data.currentUser) {
-            usersDB[data.currentUser.username] = Object.assign({}, usersDB[data.currentUser.username] || {}, data.currentUser);
-            currentUsername = data.currentUser.username;
+          if (typeof currentView !== 'undefined' && currentView === 'profile' && typeof renderProfileView === 'function') {
+            renderProfileView();
           }
-          // If logged in as Admin, pull full overview (all users, orders, pending reviews, coupons, balLogs)
-          if (data.currentUser && data.currentUser.role === 'admin') {
-            await pullAdminOverview();
-          }
-          refreshVisibleViews();
-        } catch (e) { console.warn('Sync pull error:', e.message); }
+        } catch (e) { console.warn('UI refresh:', e); }
       }
-      window.pullBootstrap = pullBootstrap;
 
-      async function pullAdminOverview() {
-        if (!window.LIVE_SERVER || !window.apiToken) return;
+      function cleanForFirestore(obj) {
+        try { return JSON.parse(JSON.stringify(obj)); } catch (_) { return obj; }
+      }
+
+      // Push global collections to Firestore (called automatically whenever saveAll() runs)
+      let _pushTimer = null;
+      let _suppressNextPull = false;
+      async function pushStateToFirestore() {
+        if (!window.FIREBASE_READY || !fbDb) return;
+        _suppressNextPull = true;
         try {
-          const ov = await apiReq('/api/admin/overview');
-          if (Array.isArray(ov.users)) {
-            const map = {};
-            ov.users.forEach(u => { map[u.username] = Object.assign({}, usersDB[u.username] || {}, u); });
-            usersDB = map;
+          const batch = fbDb.batch();
+          batch.set(fbDb.collection('shop_state').doc('products'), { items: cleanForFirestore(productsDB), updatedAt: Date.now() });
+          batch.set(fbDb.collection('shop_state').doc('orders'),   { items: cleanForFirestore(ordersDB),   updatedAt: Date.now() });
+          batch.set(fbDb.collection('shop_state').doc('coupons'),  { items: cleanForFirestore(couponsDB),  updatedAt: Date.now() });
+          batch.set(fbDb.collection('shop_state').doc('reviews'),  { items: cleanForFirestore(reviewsDB),  updatedAt: Date.now() });
+          batch.set(fbDb.collection('shop_state').doc('posts'),    { items: cleanForFirestore(postsDB),    updatedAt: Date.now() });
+          batch.set(fbDb.collection('shop_state').doc('balLogs'),  { items: cleanForFirestore(balLogsDB),  updatedAt: Date.now() });
+          await batch.commit();
+
+          // Sync current logged-in user document (individual doc -> no 1MB bottleneck!)
+          const u = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+          if (u && u.username) {
+            await fbDb.collection('users').doc(u.username).set(cleanForFirestore(u), { merge: true });
           }
-          if (Array.isArray(ov.products)) productsDB = ov.products;
-          if (Array.isArray(ov.orders)) ordersDB = ov.orders;
-          if (Array.isArray(ov.coupons)) couponsDB = ov.coupons;
-          if (Array.isArray(ov.reviews)) reviewsDB = ov.reviews;
-          if (Array.isArray(ov.balLogs)) balLogsDB = ov.balLogs;
-          if (ov.clientsOnline !== undefined) setSyncBadge(true, ov.clientsOnline);
-        } catch (_) {}
-      }
-
-      function refreshVisibleViews() {
-        if (typeof updateStockCounters === 'function') updateStockCounters();
-        if (typeof renderHomeReviews === 'function') renderHomeReviews();
-        if (typeof renderShopGrid === 'function') renderShopGrid();
-        if (typeof renderShopReviews === 'function') renderShopReviews();
-        if (typeof renderCommunityFeed === 'function') renderCommunityFeed();
-        if (typeof renderHeader === 'function') renderHeader();
-        if (currentView === 'profile' && typeof renderProfileView === 'function') renderProfileView();
-        if (currentView === 'adminPanel' && typeof renderAdminPanel === 'function') renderAdminPanel();
-      }
-
-      // ---- REAL CLEAN URL ROUTER (history.pushState) ----
-      const origNavigateTo = window.navigateTo;
-      if (typeof origNavigateTo === 'function') {
-        window.navigateTo = function(view, skipPush) {
-          origNavigateTo(view);
-          if (window.LIVE_SERVER && !skipPush && VIEW_PATHS[view]) {
-            const target = VIEW_PATHS[view];
-            if (window.location.pathname !== target) {
-              try { history.pushState({ view }, '', target); } catch (_) {}
-            }
-          }
-        };
-      }
-
-      function routeFromLocation() {
-        if (!window.LIVE_SERVER) return;
-        const p = decodeURIComponent(window.location.pathname || '/');
-        const pubMatch = p.match(/^\/(?:@|u\/)([a-zA-Z0-9_-]+)/);
-        if (pubMatch && pubMatch[1]) {
-          window.openPublicProfilePage(pubMatch[1], true);
-          return;
-        }
-        const v = PATH_VIEWS[p];
-        if (v && v !== 'home') window.navigateTo(v, true);
-      }
-      window.addEventListener('popstate', routeFromLocation);
-
-      // ---- REAL AUTH ----
-      const origHandleAuth = window.handleAuthSubmit;
-      window.handleAuthSubmit = async function(e) {
-        if (!window.LIVE_SERVER) return origHandleAuth(e);
-        e.preventDefault();
-        if (!isRobotVerified) { showToast('Vui lòng xác minh không phải robot!', 'error'); return; }
-        const username = (document.getElementById('authUsername').value || '').trim();
-        const password = document.getElementById('authPassword').value || '';
-        const email = (document.getElementById('authEmail')?.value || '').trim();
-        try {
-          let data;
-          if (authMode === 'register') {
-            data = await apiReq('/api/auth/register', { method: 'POST', body: JSON.stringify({ username, email, password }) });
-          } else {
-            data = await apiReq('/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) });
-          }
-          window.apiToken = data.token;
-          localStorage.setItem(TOKEN_KEY, data.token);
-          usersDB[data.user.username] = data.user;
-          currentUsername = data.user.username;
-          closeModal('authModal');
-          await pullBootstrap();
-          showToast(authMode === 'register' ? 'Đăng ký & đồng bộ máy chủ thành công!' : `Xin chào ${data.user.username}!`, 'success');
-          if (data.user.role === 'admin') speakVN('Chào mừng quản trị viên đã kết nối máy chủ thật');
+          setFbBadge('ok', '● Live Cloud');
         } catch (err) {
-          showToast(err.message || 'Lỗi xác thực máy chủ!', 'error');
+          console.error('Firestore push error:', err);
+          if (String(err.message || '').toLowerCase().includes('permission') || String(err.code || '').includes('permission')) {
+            setFbBadge('err', '● Lỗi quyền Firestore');
+          }
+        } finally {
+          setTimeout(() => { _suppressNextPull = false; }, 600);
         }
-      };
-
-      const origLogout = window.handleLogout;
-      window.handleLogout = async function() {
-        if (window.LIVE_SERVER && window.apiToken) {
-          try { await apiReq('/api/auth/logout', { method: 'POST' }); } catch (_) {}
-        }
-        window.apiToken = '';
-        localStorage.removeItem(TOKEN_KEY);
-        if (typeof origLogout === 'function') origLogout();
-      };
-
-      // ---- REAL BUY ORDER ----
-      const origBuy = window.executePurchase;
-      window.executePurchase = async function(finalPrice) {
-        if (!window.LIVE_SERVER) return origBuy(finalPrice);
-        try {
-          const data = await apiReq('/api/orders/buy', {
-            method: 'POST',
-            body: JSON.stringify({ productId: pendingBuyAccId, couponCode: appliedCoupon ? appliedCoupon.code : '' })
-          });
-          usersDB[data.user.username] = data.user;
-          closeModal('buyConfirmModal');
-          await pullBootstrap();
-          showToast(`Mua thành công ${data.order.id}!`, 'success');
-          speakVN('Mua tài khoản thành công');
-        } catch (err) { showToast(err.message, 'error'); }
-      };
-
-      // ---- REAL REVIEWS & COMMUNITY ----
-      const origReview = window.submitReview;
-      window.submitReview = async function(e) {
-        if (!window.LIVE_SERVER) return origReview(e);
-        e.preventDefault();
-        try {
-          await apiReq('/api/reviews', {
-            method: 'POST',
-            body: JSON.stringify({
-              stars: Number(document.getElementById('reviewStars').value),
-              content: document.getElementById('reviewContent').value.trim()
-            })
-          });
-          closeModal('reviewModal'); e.target.reset();
-          await pullBootstrap();
-          showToast('Đã gửi đánh giá lên máy chủ!', 'success');
-        } catch (err) { showToast(err.message, 'error'); }
-      };
-
-      const origPost = window.submitCommunityPost;
-      window.submitCommunityPost = async function(e) {
-        if (!window.LIVE_SERVER) return origPost(e);
-        e.preventDefault();
-        const txt = (document.getElementById('communityPostInput')?.value || '').trim();
-        if (!txt) return;
-        try {
-          await apiReq('/api/posts', { method: 'POST', body: JSON.stringify({ text: txt }) });
-          e.target.reset();
-          await pullBootstrap();
-          showToast('Đã đăng bài lên cộng đồng thật!', 'success');
-        } catch (err) { showToast(err.message, 'error'); }
-      };
-
-      const origLike = window.likePost;
-      window.likePost = async function(id) {
-        if (!window.LIVE_SERVER) return origLike(id);
-        try { await apiReq('/api/posts/' + encodeURIComponent(id) + '/like', { method: 'POST' }); await pullBootstrap(); }
-        catch (err) { showToast(err.message, 'error'); }
-      };
-
-      const origDelPost = window.deletePost;
-      window.deletePost = async function(id) {
-        if (!window.LIVE_SERVER) return origDelPost(id);
-        try { await apiReq('/api/posts/' + encodeURIComponent(id), { method: 'DELETE' }); await pullBootstrap(); showToast('Đã xóa bài viết!', 'info'); }
-        catch (err) { showToast(err.message, 'error'); }
-      };
-
-      // ---- REAL ADMIN ACTIONS (ALL DEVICES SEE IMMEDIATELY VIA SSE) ----
-      const origAddProd = window.adminAddProduct;
-      window.adminAddProduct = async function(e) {
-        if (!window.LIVE_SERVER) return origAddProd(e);
-        e.preventDefault();
-        const id = 'BF-' + String(Math.floor(100 + Math.random() * 899));
-        const fruit = document.getElementById('apFruit').value.trim() || 'Mythical';
-        const payload = {
-          id,
-          title: document.getElementById('apTitle').value.trim(),
-          category: document.getElementById('apCat').value,
-          price: Number(document.getElementById('apPrice').value),
-          level: document.getElementById('apLevel').value.trim() || 'Max 2600',
-          fruit, sword: 'CDK', race: 'V4', warranty: 'Bảo hành 1 đổi 1',
-          image: makeFruitArtSVG('#0284c7', '#7c3aed', `MÃ: ${id}`, fruit.toUpperCase(), 'Hàng mới nhập kho')
-        };
-        try {
-          await apiReq('/api/admin/products', { method: 'POST', body: JSON.stringify(payload) });
-          await pullAdminOverview(); refreshVisibleViews(); switchAdminTab('products');
-          showToast(`Đã thêm ${id} lên máy chủ — mọi thiết bị đã thấy!`, 'success');
-          speakVN(`Đã thêm sản phẩm mới ${id}`);
-        } catch (err) { showToast(err.message, 'error'); }
-      };
-
-      const origToggleSold = window.adminToggleProdSold;
-      window.adminToggleProdSold = async function(id) {
-        if (!window.LIVE_SERVER) return origToggleSold(id);
-        const p = productsDB.find(x => x.id === id); if (!p) return;
-        try {
-          await apiReq('/api/admin/products/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ sold: !p.sold }) });
-          await pullAdminOverview(); refreshVisibleViews(); switchAdminTab('products');
-        } catch (err) { showToast(err.message, 'error'); }
-      };
-
-      const origEditPrice = window.adminEditProdPrice;
-      window.adminEditProdPrice = async function(id) {
-        if (!window.LIVE_SERVER) return origEditPrice(id);
-        const p = productsDB.find(x => x.id === id); if (!p) return;
-        try {
-          await apiReq('/api/admin/products/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ price: p.price + 20000 }) });
-          await pullAdminOverview(); refreshVisibleViews(); switchAdminTab('products');
-          showToast(`Đã cập nhật giá ${id} trên toàn hệ thống!`, 'info');
-        } catch (err) { showToast(err.message, 'error'); }
-      };
-
-      const origDelProd = window.adminDeleteProd;
-      window.adminDeleteProd = async function(id) {
-        if (!window.LIVE_SERVER) return origDelProd(id);
-        try {
-          await apiReq('/api/admin/products/' + encodeURIComponent(id), { method: 'DELETE' });
-          await pullAdminOverview(); refreshVisibleViews(); switchAdminTab('products');
-          showToast('Đã xóa sản phẩm khỏi máy chủ!', 'info');
-        } catch (err) { showToast(err.message, 'error'); }
-      };
-
-      const origOrderSt = window.adminSetOrderStatus;
-      window.adminSetOrderStatus = async function(id, st) {
-        if (!window.LIVE_SERVER) return origOrderSt(id, st);
-        try {
-          await apiReq('/api/admin/orders/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ status: st }) });
-          await pullAdminOverview(); switchAdminTab('orders');
-          showToast(`Đã cập nhật đơn ${id}: ${st}`, 'success');
-        } catch (err) { showToast(err.message, 'error'); }
-      };
-
-      const origSetRole = window.adminSetRole;
-      window.adminSetRole = async function(un, role) {
-        if (!window.LIVE_SERVER) return origSetRole(un, role);
-        try {
-          await apiReq('/api/admin/users/' + encodeURIComponent(un), { method: 'PATCH', body: JSON.stringify({ role }) });
-          await pullAdminOverview(); showToast(`Đã đổi quyền ${un} -> ${role}`, 'success');
-        } catch (err) { showToast(err.message, 'error'); }
-      };
-
-      const origToggleLock = window.adminToggleLock;
-      window.adminToggleLock = async function(un) {
-        if (!window.LIVE_SERVER) return origToggleLock(un);
-        if (un === 'admin') { showToast('Không thể khóa Admin gốc!', 'error'); return; }
-        const u = usersDB[un]; if (!u) return;
-        try {
-          await apiReq('/api/admin/users/' + encodeURIComponent(un), { method: 'PATCH', body: JSON.stringify({ locked: !u.locked }) });
-          await pullAdminOverview(); switchAdminTab('users');
-        } catch (err) { showToast(err.message, 'error'); }
-      };
-
-      const origAdjBal = window.adminAdjustBalance;
-      window.adminAdjustBalance = async function(e) {
-        if (!window.LIVE_SERVER) return origAdjBal(e);
-        e.preventDefault();
-        try {
-          await apiReq('/api/admin/balance', {
-            method: 'POST',
-            body: JSON.stringify({
-              username: document.getElementById('balTargetUser').value,
-              delta: Number(document.getElementById('balDeltaInput').value),
-              reason: document.getElementById('balReasonInput').value.trim()
-            })
-          });
-          await pullAdminOverview(); refreshVisibleViews(); switchAdminTab('balance');
-          showToast('Đã điều chỉnh số dư trên máy chủ thật!', 'success');
-        } catch (err) { showToast(err.message, 'error'); }
-      };
-
-      const origAddCp = window.adminAddCoupon;
-      window.adminAddCoupon = async function(e) {
-        if (!window.LIVE_SERVER) return origAddCp(e);
-        e.preventDefault();
-        try {
-          await apiReq('/api/admin/coupons', {
-            method: 'POST',
-            body: JSON.stringify({
-              code: document.getElementById('cpCode').value.trim().toUpperCase(),
-              discountPct: Number(document.getElementById('cpPct').value)
-            })
-          });
-          await pullAdminOverview(); switchAdminTab('coupons');
-          showToast('Đã tạo mã giảm giá trên toàn hệ thống!', 'success');
-        } catch (err) { showToast(err.message, 'error'); }
-      };
-
-      const origToggleCp = window.adminToggleCoupon;
-      window.adminToggleCoupon = async function(code) {
-        if (!window.LIVE_SERVER) return origToggleCp(code);
-        const c = couponsDB.find(x => x.code === code); if (!c) return;
-        try {
-          await apiReq('/api/admin/coupons/' + encodeURIComponent(code), { method: 'PATCH', body: JSON.stringify({ active: !c.active }) });
-          await pullAdminOverview(); switchAdminTab('coupons');
-        } catch (err) { showToast(err.message, 'error'); }
-      };
-
-      const origDelCp = window.adminDeleteCoupon;
-      window.adminDeleteCoupon = async function(code) {
-        if (!window.LIVE_SERVER) return origDelCp(code);
-        try {
-          await apiReq('/api/admin/coupons/' + encodeURIComponent(code), { method: 'DELETE' });
-          await pullAdminOverview(); switchAdminTab('coupons');
-        } catch (err) { showToast(err.message, 'error'); }
-      };
-
-      const origRevSt = window.adminSetReviewStatus;
-      window.adminSetReviewStatus = async function(id, st) {
-        if (!window.LIVE_SERVER) return origRevSt(id, st);
-        try {
-          await apiReq('/api/admin/reviews/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ status: st }) });
-          await pullAdminOverview(); refreshVisibleViews(); switchAdminTab('reviews');
-        } catch (err) { showToast(err.message, 'error'); }
-      };
-
-      const origDelRev = window.adminDeleteReview;
-      window.adminDeleteReview = async function(id) {
-        if (!window.LIVE_SERVER) return origDelRev(id);
-        try {
-          await apiReq('/api/admin/reviews/' + encodeURIComponent(id), { method: 'DELETE' });
-          await pullAdminOverview(); refreshVisibleViews(); switchAdminTab('reviews');
-        } catch (err) { showToast(err.message, 'error'); }
-      };
-
-      // ---- REAL PROFILE & PUBLIC URL SYNC ----
-      async function syncProfileToServer() {
-        if (!window.LIVE_SERVER || !window.apiToken) return;
-        const u = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
-        if (!u) return;
-        try {
-          await apiReq('/api/profile', {
-            method: 'PATCH',
-            body: JSON.stringify({
-              slug: u.slug, bio: u.bio, avatarMode: u.avatarMode, avatar: u.avatar,
-              avatar3d: u.avatar3d, profileFrame: u.profileFrame,
-              coverPreset: u.coverPreset, coverImage: u.coverImage, vipEffect: u.vipEffect
-            })
-          });
-        } catch (e) { showToast(e.message, 'error'); }
       }
-      window.syncProfileToServer = syncProfileToServer;
+      window.pushStateToFirestore = pushStateToFirestore;
 
-      ['saveStudio3D', 'saveUserBio', 'selectProfileFrame', 'selectCoverPreset', 'selectVipEffect', 'saveUserSlug', 'toggleProfileAvatarMode'].forEach(fn => {
-        const orig = window[fn];
+      async function pushSingleUser(username) {
+        if (!window.FIREBASE_READY || !fbDb || !username || !usersDB[username]) return;
+        try {
+          await fbDb.collection('users').doc(username).set(cleanForFirestore(usersDB[username]), { merge: true });
+        } catch (e) { console.warn('pushSingleUser:', e.message); }
+      }
+      window.pushSingleUser = pushSingleUser;
+
+      // Wrap saveAll() so EVERY existing shop/admin/profile/community action auto-syncs to Firestore!
+      const _origSaveAll = window.saveAll;
+      window.saveAll = function() {
+        if (typeof _origSaveAll === 'function') _origSaveAll();
+        if (window.FIREBASE_READY) {
+          clearTimeout(_pushTimer);
+          _pushTimer = setTimeout(() => { pushStateToFirestore(); }, 120);
+        }
+      };
+
+      // Also ensure admin user-lock/role/balance updates push the target user doc immediately
+      ['adminSetRole', 'adminToggleLock', 'adminAdjustBalance'].forEach(fnName => {
+        const orig = window[fnName];
         if (typeof orig === 'function') {
-          window[fn] = function() { orig.apply(this, arguments); syncProfileToServer(); };
+          window[fnName] = function() {
+            const targetArg = arguments[0];
+            orig.apply(this, arguments);
+            if (window.FIREBASE_READY) {
+              const un = (typeof targetArg === 'string') ? targetArg : (document.getElementById('balTargetUser')?.value || '');
+              if (un) pushSingleUser(un);
+            }
+          };
         }
       });
 
-      // Override copyPersonalUrl so it copies clean real path `/@slug` when connected to server
-      const origCopyUrl = window.copyPersonalUrl;
-      window.copyPersonalUrl = function(slugOverride) {
-        if (!window.LIVE_SERVER) return origCopyUrl(slugOverride);
-        const u = getCurrentUser();
-        const slug = slugOverride || (u ? getUserSlug(u) : 'member');
-        const full = `${window.location.origin}/@${slug}`;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(full).then(() => showToast('Đã sao chép link thật: ' + full, 'success')).catch(() => showToast(full, 'info'));
-        } else showToast(full, 'info');
+      // Override openPublicProfilePage so any device opening #/@slug fetches the REAL profile from Firestore!
+      const _origOpenPub = window.openPublicProfilePage;
+      window.openPublicProfilePage = async function(slugArg) {
+        if (!window.FIREBASE_READY || !fbDb) return _origOpenPub(slugArg);
+        const me = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+        const slug = String(slugArg || (me ? (me.slug || me.username) : 'minhhoang99')).toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        try {
+          const snap = await fbDb.collection('users').where('slug', '==', slug).limit(1).get();
+          let found = null;
+          if (!snap.empty) found = snap.docs[0].data();
+          else {
+            const byId = await fbDb.collection('users').doc(slug).get();
+            if (byId.exists) found = byId.data();
+          }
+          if (found) {
+            usersDB[found.username] = Object.assign({}, usersDB[found.username] || {}, found);
+            window._activePublicSlug = found.slug || found.username;
+            window.location.hash = '#/@' + window._activePublicSlug;
+            renderPublicProfile(found);
+            navigateTo('publicProfile');
+            return;
+          }
+        } catch (e) { console.warn('Public profile fetch error:', e.message); }
+        return _origOpenPub(slugArg);
       };
 
-      // Override openPublicProfilePage to fetch real profile from server DB and use real `/@slug` URL
-      const origOpenPub = window.openPublicProfilePage;
-      window.openPublicProfilePage = async function(slugArg, skipPush) {
-        if (!window.LIVE_SERVER) return origOpenPub(slugArg);
-        const me = getCurrentUser();
-        const slug = String(slugArg || (me ? me.slug || me.username : 'minhhoang99')).toLowerCase();
-        try {
-          const data = await apiReq('/api/public/@' + encodeURIComponent(slug));
-          if (data && data.profile) {
-            usersDB[data.profile.username] = Object.assign({}, usersDB[data.profile.username] || {}, data.profile);
-            window._activePublicSlug = data.profile.slug;
-            if (!skipPush) { try { history.pushState({ view: 'publicProfile' }, '', '/@' + data.profile.slug); } catch (_) {} }
-            renderPublicProfile(data.profile);
-            origNavigateTo('publicProfile');
-          }
-        } catch (err) {
-          showToast(err.message || 'Không tìm thấy trang cá nhân!', 'error');
+      // Also sync theme/season globally when Admin changes them
+      const _origApplyTheme = window.applyUiTheme;
+      window.applyUiTheme = function(themeId) {
+        if (typeof _origApplyTheme === 'function') _origApplyTheme(themeId);
+        const u = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+        if (window.FIREBASE_READY && fbDb && u && u.role === 'admin' && !_suppressNextPull) {
+          fbDb.collection('shop_state').doc('settings').set({ uiTheme: themeId, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+        }
+      };
+      const _origApplySeason = window.applySeasonTheme;
+      window.applySeasonTheme = function(seasonId) {
+        if (typeof _origApplySeason === 'function') _origApplySeason(seasonId);
+        const u = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+        if (window.FIREBASE_READY && fbDb && u && u.role === 'admin' && !_suppressNextPull) {
+          fbDb.collection('shop_state').doc('settings').set({ season: seasonId, updatedAt: Date.now() }, { merge: true }).catch(() => {});
         }
       };
 
-      // ---- BOOT SSE CONNECTION ----
-      async function bootLiveSync() {
+      // Boot Firebase + Real-Time onSnapshot Listeners
+      async function bootFirebase() {
+        setFbBadge('loading', '● Đang nối Cloud...');
         try {
-          const r = await fetch('/api/health', { cache: 'no-store' });
-          if (!r.ok) { setSyncBadge(false); return; }
-          const h = await r.json();
-          if (!h || !h.ok) { setSyncBadge(false); return; }
-          window.LIVE_SERVER = true;
-          setSyncBadge(true, h.clientsOnline);
-          await pullBootstrap();
-          routeFromLocation();
+          if (typeof firebase === 'undefined' || !firebase.initializeApp || !firebase.firestore) {
+            setFbBadge('err', '● Thiếu SDK Firebase');
+            return;
+          }
+          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+          fbDb = firebase.firestore();
+          window.fbDb = fbDb;
 
-          const es = new EventSource('/api/events');
-          es.onmessage = async (ev) => {
-            try {
-              const msg = JSON.parse(ev.data);
-              if (msg.type === 'sync') {
-                await pullBootstrap();
-                if (msg.scope === 'profile' && msg.slug && window._activePublicSlug === msg.slug && currentView === 'publicProfile') {
-                  window.openPublicProfilePage(msg.slug, true);
-                }
+          // Probe & seed if empty
+          const prodRef = fbDb.collection('shop_state').doc('products');
+          const prodSnap = await prodRef.get();
+          window.FIREBASE_READY = true;
+
+          if (!prodSnap.exists) {
+            // First boot on empty Firestore -> seed all current data & users
+            await pushStateToFirestore();
+            for (const un of Object.keys(usersDB)) {
+              await pushSingleUser(un);
+            }
+          }
+
+          setFbBadge('ok', '● Live Cloud');
+
+          // Real-time listeners for EVERY collection (multi-device instant updates!)
+          const mapDocs = [
+            ['products', (items) => { productsDB = items; safeSet(K.products, productsDB); }],
+            ['orders',   (items) => { ordersDB = items;   safeSet(K.orders, ordersDB); }],
+            ['coupons',  (items) => { couponsDB = items;  safeSet(K.coupons, couponsDB); }],
+            ['reviews',  (items) => { reviewsDB = items;  safeSet(K.reviews, reviewsDB); }],
+            ['posts',    (items) => { postsDB = items;    safeSet(K.posts, postsDB); }],
+            ['balLogs',  (items) => { balLogsDB = items;  safeSet(K.balLogs, balLogsDB); }]
+          ];
+          mapDocs.forEach(([docId, applyFn]) => {
+            fbDb.collection('shop_state').doc(docId).onSnapshot((snap) => {
+              if (!snap.exists || _suppressNextPull) return;
+              const d = snap.data();
+              if (d && Array.isArray(d.items)) {
+                applyFn(d.items);
+                refreshUI();
               }
-            } catch (_) {}
-          };
-          es.onerror = () => setSyncBadge(false);
-          es.onopen = () => setSyncBadge(true);
-        } catch (_) {
-          window.LIVE_SERVER = false;
-          setSyncBadge(false);
+            }, (err) => {
+              console.warn('Snapshot error', docId, err.message);
+              setFbBadge('err', '● Lỗi quyền Firestore');
+            });
+          });
+
+          // Site-wide theme/season listener
+          fbDb.collection('shop_state').doc('settings').onSnapshot((snap) => {
+            if (!snap.exists || _suppressNextPull) return;
+            const d = snap.data() || {};
+            _suppressNextPull = true;
+            if (d.uiTheme && typeof _origApplyTheme === 'function') _origApplyTheme(d.uiTheme);
+            if (d.season && typeof _origApplySeason === 'function') _origApplySeason(d.season);
+            setTimeout(() => { _suppressNextPull = false; }, 200);
+          });
+
+          // Real-time users sync so new registrations, balances, roles, avatars sync across ALL devices!
+          fbDb.collection('users').onSnapshot((qs) => {
+            if (_suppressNextPull) return;
+            qs.forEach((doc) => {
+              const u = doc.data();
+              if (u && u.username) usersDB[u.username] = u;
+            });
+            safeSet(K.users, usersDB);
+            refreshUI();
+          }, () => {});
+
+          // If user landed directly on #/@slug, refresh it from Firestore now!
+          if (typeof handleHashRoute === 'function' && window.location.hash.includes('@')) {
+            const m = decodeURIComponent(window.location.hash).match(/^#\/(?:@|u\/)([a-zA-Z0-9_-]+)/);
+            if (m && m[1]) window.openPublicProfilePage(m[1]);
+          }
+        } catch (err) {
+          console.error('Firebase init error:', err);
+          setFbBadge('err', '● Chưa bật Firestore');
         }
       }
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => setTimeout(bootLiveSync, 300));
+        document.addEventListener('DOMContentLoaded', () => setTimeout(bootFirebase, 400));
       } else {
-        setTimeout(bootLiveSync, 300);
+        setTimeout(bootFirebase, 400);
       }
     })();
   </script>
